@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 1.2.0 are described by their release commits.
 
+## 2.8.0 - 2026-12-20
+
+### Features
+
+- no-viewport-height reports h-lvh; motion-classes reads a trailing ! ([`5289224`](https://github.com/mslmio/eslint-config/commit/528922446807937d88b94bc7d304f0ee12142cf4))
+
 ## 2.7.0 - 2026-11-27
 
 ### Features

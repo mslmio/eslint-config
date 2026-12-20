@@ -26,10 +26,16 @@ UI half behind `/ui` means the root entry resolves neither `@shadcn/lint` nor
 
 | Preset | For | Adds |
 |---|---|---|
-| `house` | anything TS/JS | `no-property-shorthand`, `curly: all`, `us-spelling`, `no-express-json-spaces`, `no-invisible-characters` |
+| `house` | anything TS/JS | typescript-eslint's recommended rules and parser on `.ts`, `.tsx` and `.mts`, `no-property-shorthand`, `curly: all`, `us-spelling`, `no-express-json-spaces`, `no-invisible-characters` |
 | `lib` | a published library | house + `no-lib-process-env`, `no-module-scope-init` |
 | `ui` | anything rendering Tailwind | house + `require-leading-with-text-size`, `prefer-copy-icon`, `prefer-table-facets`, `no-viewport-height`, `motion-classes` |
 | `uiLib` | a published UI library | `lib` + `ui` |
+
+`house`, and so `ui`, names typescript-eslint's rules without declaring its plugin, since a
+namespace takes one plugin object and eslint-config-next declares its own copy. So a config using
+either also needs `typescript` from this package (`lib` and `svc` include it) or
+eslint-config-next's TypeScript config, in any order; without one, ESLint stops at the first
+TypeScript file: `Could not find plugin "@typescript-eslint"`.
 
 ## Rules
 

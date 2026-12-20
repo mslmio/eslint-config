@@ -4,15 +4,10 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 
 const TS_GLOBS = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.js", "**/*.mjs"];
 
-// The @typescript-eslint rule set. Without this the parser parses TypeScript and
-// NOTHING lints it - no unused vars, no floating promises, no unsafe any. The rules
-// go in `house` (so every consumer gets them) while the PARSER stays out of it, since
-// a Next app already has one and flat config is last-wins.
-// The `plugins` key is stripped on purpose. A flat-config plugin namespace may be
-// declared only ONCE across the whole array, and eslint-config-next already declares
-// `@typescript-eslint`; redeclaring it fails the whole run with "Cannot redefine
-// plugin". Rules resolve against whichever config declared the namespace - next's in
-// an app, the `typescript` config below in a standalone package.
+// typescript-eslint's recommended set on TypeScript files, its `base` entry's parser
+// included. Its `plugins` key is stripped: a namespace takes one plugin object ("Cannot
+// redefine plugin"), and eslint-config-next declares its own copy, so the rules resolve
+// against next's in an app and against `typescript` below in a package.
 export const typescriptRules = (tsPlugin.configs["flat/recommended"] ?? []).map((c) => {
     const { plugins: _plugins, ...rest } = c;
     return { ...rest, files: ["**/*.ts", "**/*.tsx", "**/*.mts"] };
@@ -33,7 +28,7 @@ typescriptRules.push({
     },
 });
 
-// Every rule here encodes a documented house rule. Adding one means editing
+// Every rule here encodes a convention already written down.
 export const house = [
     ...typescriptRules,
     {

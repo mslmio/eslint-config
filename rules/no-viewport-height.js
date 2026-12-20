@@ -4,6 +4,8 @@
 // sizes a full-height surface or caps a box; and a fixed box's own edges (`inset-0`) read no unit at all.
 const CLASS_FNS = new Set(["cn", "clsx", "cva", "classNames", "twMerge", "twJoin"]);
 const SCREEN_RE = /^(min-|max-)?h-screen$/;
+// Tailwind's own `100lvh` utilities.
+const LVH_RE = /^(?:(?:min-|max-)?h|size)-lvh$/;
 // A height utility's arbitrary value, or an arbitrary height property: `h-[85vh]`, `max-h-[calc(100vh-2rem)]`,
 // `[min-height:100lvh]`.
 const HEIGHT_ARB_RE = /^(?:(?:min-|max-)?h|size)-\[(.+)\]$|^\[(?:min-height|max-height|height):(.+)\]$/;
@@ -25,9 +27,9 @@ export default {
                 "tab strip covers its foot. Floor a page with `min-h-svh`, size a full-height surface with " +
                 "`h-dvh`, or give a fixed box its own edges (`inset-0`).{{docs}}",
             vh:
-                "`{{value}}` measures a height in `vh`, the viewport with the browser's toolbars hidden, so a " +
-                "bottom toolbar or tab strip covers its foot. Use `dvh` (as the toolbars stand) or `svh` (with " +
-                "them shown).{{docs}}",
+                "`{{value}}` measures a height in `vh` or `lvh`, the viewport with the browser's toolbars " +
+                "hidden, so a bottom toolbar or tab strip covers its foot. Use `dvh` (as the toolbars stand) " +
+                "or `svh` (with them shown).{{docs}}",
         },
     },
     create(context) {
@@ -75,6 +77,9 @@ function problemOf(token) {
     const utility = utilityOf(token).replace(/^!|!$/g, "");
     if (SCREEN_RE.test(utility)) {
         return "screen";
+    }
+    if (LVH_RE.test(utility)) {
+        return "vh";
     }
     const m = HEIGHT_ARB_RE.exec(utility);
     return m && VH_RE.test(m[1] ?? m[2]) ? "vh" : null;

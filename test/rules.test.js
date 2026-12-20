@@ -392,6 +392,7 @@ test("no-viewport-height", () => {
             // Not a vh height: a width, a position, a variable whose name ends in a digit and "vh".
             '<div className="top-[10vh] w-[50vw] h-[var(--nav3vh)]" />',
             'cn("min-h-dvh", "h-full")',
+            '<div className="size-svh max-h-dvh w-lvw" />',
             '<div style={{ height: "100dvh", width: "100vw" }} />',
         ],
         invalid: [
@@ -402,6 +403,11 @@ test("no-viewport-height", () => {
             { code: 'cn("max-h-[calc(100vh-2rem)]", x && "h-[100lvh]")', errors: 2 },
             { code: '<div className="[min-height:100vh]" />', errors: [{ messageId: "vh" }] },
             { code: '<div className="!h-screen" />', errors: 1 },
+            {
+                code: '<div className="h-lvh md:min-h-lvh" />',
+                errors: [{ messageId: "vh" }, { messageId: "vh" }],
+            },
+            { code: 'cn("max-h-lvh", x && "size-lvh!")', errors: [{ messageId: "vh" }, { messageId: "vh" }] },
             { code: '<div style={{ minHeight: "100vh" }} />', errors: [{ messageId: "vh" }] },
         ],
     });
@@ -425,6 +431,9 @@ test("motion-classes", () => {
             { code: '<div className="ease-in duration-150" />', errors: 1 },
             { code: '<div className="scale-0 data-checked:scale-100" />', errors: 1 },
             { code: '<div className="data-open:zoom-in-0" />', errors: 1 },
+            { code: '<div className="transition-all!" />', errors: 1 },
+            { code: '<div className="md:transition-all! duration-200" />', errors: 1 },
+            { code: 'cn("scale-0!", x && "zoom-in-0!")', errors: 2 },
             { code: '<div style={{ transition: "all 200ms" }} />', errors: 1 },
             { code: 'el.animate(frames, { duration: 200, easing: "ease-in" })', errors: 1 },
             { code: "const css = `.x { transition: all 0.2s; }`", errors: 1 },

@@ -38,7 +38,7 @@ export default {
                 return;
             }
             for (const token of text.split(/\s+/)) {
-                const base = token.slice(token.lastIndexOf(":") + 1).replace(/^!/, "");
+                const base = token.slice(token.lastIndexOf(":") + 1).replace(/^!|!$/g, "");
                 if (Object.hasOwn(CLASSES, base)) {
                     report(node, token, base);
                     return;

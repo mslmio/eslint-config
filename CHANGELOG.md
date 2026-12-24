@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 1.2.0 are described by their release commits.
 
+## 2.9.0 - 2026-12-24
+
+### Features
+
+- no-request-close: a handler listens for close on the response ([`7d56c46`](https://github.com/mslmio/eslint-config/commit/7d56c469e01380a7e1514fd7c4e061722bff9ad7))
+
 ## 2.8.0 - 2026-12-20
 
 ### Features

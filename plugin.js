@@ -13,7 +13,7 @@ import motionClasses from "./rules/motion-classes.js";
 import noRequestClose from "./rules/no-request-close.js";
 
 export default {
-    meta: { name: "@mslmio/eslint-plugin", version: "2.8.0" },
+    meta: { name: "@mslmio/eslint-plugin", version: "2.9.0" },
     rules: {
         "no-lib-process-env": noLibProcessEnv,
         "no-module-scope-init": noModuleScopeInit,

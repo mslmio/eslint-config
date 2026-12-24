@@ -41,3 +41,9 @@ design rationale behind the rules, for anyone changing them.
   an emoji sequence in a test. Outside a string, template, regex, JSX text or comment, the same
   character makes two names look like one, so there it is refused. It reads the source text, not the
   AST, so it needs no parser support, and a leading BOM, which ESLint strips, never reaches it.
+- **`no-request-close` asks who made the request, not only what it is called.** `req` is also the name for
+  a request the code sends, whose `close` does say the exchange is over. So one that a call or `new` made, or
+  typed `ClientRequest`, is left alone, and so is one whose `data` or `end` the same code listens for, since
+  `close` is how it notices an upload cut off. The price is a handler's request that a helper hands over
+  (`getRequest()`) or that is reached as `ctx.req`: an error that stops a build should miss one rather than be
+  wrong about one.

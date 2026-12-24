@@ -10,6 +10,7 @@ import preferTableFacets from "./rules/prefer-table-facets.js";
 import noInvisibleCharacters from "./rules/no-invisible-characters.js";
 import noViewportHeight from "./rules/no-viewport-height.js";
 import motionClasses from "./rules/motion-classes.js";
+import noRequestClose from "./rules/no-request-close.js";
 
 export default {
     meta: { name: "@mslmio/eslint-plugin", version: "2.8.0" },
@@ -26,5 +27,6 @@ export default {
         "no-invisible-characters": noInvisibleCharacters,
         "no-viewport-height": noViewportHeight,
         "motion-classes": motionClasses,
+        "no-request-close": noRequestClose,
     },
 };

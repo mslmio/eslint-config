@@ -1,5 +1,5 @@
 import test from "node:test";
-import { RuleTester } from "eslint";
+import { Linter, RuleTester } from "eslint";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,6 +15,8 @@ import preferTableFacets from "../rules/prefer-table-facets.js";
 import noInvisibleCharacters from "../rules/no-invisible-characters.js";
 import noViewportHeight from "../rules/no-viewport-height.js";
 import motionClasses from "../rules/motion-classes.js";
+import noRequestClose from "../rules/no-request-close.js";
+import { lib, svc } from "../index.js";
 
 const ts = new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: "module" } });
 const jsx = new RuleTester({
@@ -73,6 +75,53 @@ test("no-express-json-spaces", () => {
         valid: ["app.use(prettyJson)", "app.set('trust proxy', 1)"],
         invalid: [{ code: "app.set('json spaces', 2)", errors: [{ messageId: "jsonSpaces" }] }],
     });
+});
+
+test("no-request-close", () => {
+    ts.run("no-request-close", noRequestClose, {
+        valid: [
+            "export default (req, res) => { res.on('close', stop) }",
+            "export default (req, res) => { req.on('data', take).on('end', done) }",
+            // Chained behind the body's own events: how a reader notices an upload cut off.
+            "export default (req) => { req.on('data', take).on('end', done).on('close', cutOff) }",
+            "export default (req, res) => { req.socket.on('close', stop) }",
+            "export default (req, res) => { req.off('close', stop) }",
+            // A request this code sends.
+            "const req = http.request(url); req.on('close', done)",
+            "let req; req = http.request(url); function f() { req.once('close', done) }",
+            "const request = await_(https.get(url)); request.on('close', done)",
+        ],
+        invalid: [
+            {
+                code: "export default (req, res) => { req.on('close', () => stream.end()) }",
+                errors: [{ messageId: "requestClose" }],
+            },
+            { code: "function sse(req, res) { req.once('close', stop) }", errors: 1 },
+            { code: "async (request, reply) => { request.on('close', stop) }", errors: 1 },
+            { code: "(req, res) => { const f = () => { req.on(\"close\", stop) }; f() }", errors: 1 },
+            { code: "({ req, res }) => { req.addListener('close', stop) }", errors: 1 },
+            { code: "function f(ctx) { const { req } = ctx; req.on('close', stop) }", errors: 1 },
+            { code: "function f(ctx) { const req = ctx.req; req.on('close', stop) }", errors: 1 },
+            // The nearest `req` decides: the handler's, not the one sent above it.
+            { code: "const req = http.request(u); export default (req, res) => { req.on('close', stop) }", errors: 1 },
+            {
+                code: "(req, res) => { req.on('close', stop) }",
+                options: [{ docsUrl: "https://example.com/doc" }],
+                errors: [{ message: /`res\.on\('close', \.\.\.\)`\. See https:\/\/example\.com\/doc\.$/ }],
+            },
+        ],
+    });
+});
+
+test("svc and lib both refuse a handler's req.on('close')", () => {
+    const code = "export default (req: Request, res: Response) => {\n    req.on('close', () => res.end());\n};\n";
+    for (const preset of [svc, lib]) {
+        const found = new Linter().verify(code, preset, { filename: "epStream.ts" });
+        const ids = found.map((m) => m.ruleId);
+        if (ids.join() !== "mslmio/no-request-close") {
+            throw new Error(`reported ${JSON.stringify(found)}`);
+        }
+    }
 });
 
 test("prefer-copy-icon", () => {

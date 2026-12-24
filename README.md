@@ -27,7 +27,8 @@ UI half behind `/ui` means the root entry resolves neither `@shadcn/lint` nor
 | Preset | For | Adds |
 |---|---|---|
 | `house` | anything TS/JS | typescript-eslint's recommended rules and parser on `.ts`, `.tsx` and `.mts`, `no-property-shorthand`, `curly: all`, `us-spelling`, `no-express-json-spaces`, `no-invisible-characters` |
-| `lib` | a published library | house + `no-lib-process-env`, `no-module-scope-init` |
+| `svc` | a runnable service | house + `no-request-close` |
+| `lib` | a published library | house + `no-request-close`, `no-lib-process-env`, `no-module-scope-init` |
 | `ui` | anything rendering Tailwind | house + `require-leading-with-text-size`, `prefer-copy-icon`, `prefer-table-facets`, `no-viewport-height`, `motion-classes` |
 | `uiLib` | a published UI library | `lib` + `ui` |
 
@@ -46,6 +47,7 @@ TypeScript file: `Could not find plugin "@typescript-eslint"`.
 | `no-lib-process-env` | A library never reads `process.env` — configuration is passed in |
 | `no-module-scope-init` | No client/config built at module scope; build lazily and memoize |
 | `no-express-json-spaces` | Express's `json spaces` indents but drops the trailing newline |
+| `no-request-close` | No `req.on('close')` in a handler: Node closes a request once its body is read, so a streamed answer to a POST ends at once. `res.on('close')` is when the caller left. A request the code itself sends (`const req = http.request(...)`) is left alone |
 | `prefer-copy-icon` | lucide `Copy`, not `Clipboard` |
 | `us-spelling` | US spelling in comments, string and template literals, and JSX text; identifiers are not checked |
 | `require-leading-with-text-size` | An arbitrary Tailwind text size must state its own line height |

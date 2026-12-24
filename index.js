@@ -93,16 +93,24 @@ export function typeChecked(tsconfigRootDir, extraProjectOptions = {}) {
     };
 }
 
+// Where Node request handlers live: a service, or a library of them.
+const NODE = {
+    files: TS_GLOBS,
+    rules: { "mslmio/no-request-close": "error" },
+};
+
 // A runnable service. Reads process.env and builds clients at startup by design, so
 // it gets the house rules and a parser but NOT the library-only bans.
 export const svc = [
     typescript,
     ...house,
+    NODE,
 ];
 
 export const lib = [
     typescript,
     ...house,
+    NODE,
     {
         files: TS_GLOBS,
         rules: {

@@ -45,9 +45,9 @@ export const house = [
     },
 ];
 
-// A parser for `.ts`/`.tsx`, for a package that has no framework config supplying one.
-// Deliberately NOT in `house`/`ui`: a Next app gets its parser from eslint-config-next,
-// and flat config is last-wins, so adding one here would silently replace theirs.
+// The plugin for `.ts`/`.tsx`, for a package that has no framework config supplying one.
+// Deliberately NOT in `house`/`ui`, which bring the parser alone: a namespace takes one
+// plugin object, and a Next app has eslint-config-next's.
 export const typescript = {
     files: ["**/*.ts", "**/*.tsx", "**/*.mts"],
     plugins: { "@typescript-eslint": tsPlugin },

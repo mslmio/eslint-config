@@ -89,7 +89,11 @@ test("no-request-close", () => {
             // A request this code sends.
             "const req = http.request(url); req.on('close', done)",
             "let req; req = http.request(url); function f() { req.once('close', done) }",
-            "const request = await_(https.get(url)); request.on('close', done)",
+            "async () => { const request = await open(url); request.on('close', done) }",
+            "const req = tls ? https.request(url) : http.request(url); req.on('close', done)",
+            "const req = new ClientRequest(url); req.on('close', done)",
+            // Code that takes the body in, its listeners one by one.
+            "function read(req) { req.on('data', take); req.on('end', done); req.on('close', cutOff) }",
         ],
         invalid: [
             {
@@ -102,6 +106,8 @@ test("no-request-close", () => {
             { code: "({ req, res }) => { req.addListener('close', stop) }", errors: 1 },
             { code: "function f(ctx) { const { req } = ctx; req.on('close', stop) }", errors: 1 },
             { code: "function f(ctx) { const req = ctx.req; req.on('close', stop) }", errors: 1 },
+            { code: "(req, res) => { req.on('error', log).on('close', stop) }", errors: 1 },
+            { code: "async (request, reply) => { request.raw.on('close', stop) }", errors: 1 },
             // The nearest `req` decides: the handler's, not the one sent above it.
             { code: "const req = http.request(u); export default (req, res) => { req.on('close', stop) }", errors: 1 },
             {
@@ -111,6 +117,20 @@ test("no-request-close", () => {
             },
         ],
     });
+});
+
+test("no-request-close: TypeScript", () => {
+    const code = [
+        "export default (req: Request, res: Response) => { (req as any).on('close', stop) }",
+        "export function track(req: http.ClientRequest) { req.once('close', release) }",
+        "export function hold(req: ClientRequest) { req.once('close', release) }",
+    ];
+    const reported = code.map((c) => {
+        return new Linter().verify(c, svc, { filename: "a.ts" }).filter((m) => m.ruleId === "mslmio/no-request-close").length;
+    });
+    if (reported.join() !== "1,0,0") {
+        throw new Error(`reported ${reported}`);
+    }
 });
 
 test("svc and lib both refuse a handler's req.on('close')", () => {

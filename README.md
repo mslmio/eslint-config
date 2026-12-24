@@ -47,7 +47,7 @@ TypeScript file: `Could not find plugin "@typescript-eslint"`.
 | `no-lib-process-env` | A library never reads `process.env` — configuration is passed in |
 | `no-module-scope-init` | No client/config built at module scope; build lazily and memoize |
 | `no-express-json-spaces` | Express's `json spaces` indents but drops the trailing newline |
-| `no-request-close` | No `req.on('close')` in a handler: Node closes a request once its body is read, so a streamed answer to a POST ends at once. `res.on('close')` is when the caller left. A request the code itself sends (`const req = http.request(...)`) is left alone |
+| `no-request-close` | No `req.on('close')` in a handler: Node closes a request once its body is read, so a streamed answer to a POST ends at once. `res.on('close')` is when the caller left. Left alone: a request the code itself sends (`const req = http.request(...)`, or one typed `ClientRequest`), and code that takes the body in with `data` or `end`, where `close` is how it notices an upload cut off |
 | `prefer-copy-icon` | lucide `Copy`, not `Clipboard` |
 | `us-spelling` | US spelling in comments, string and template literals, and JSX text; identifiers are not checked |
 | `require-leading-with-text-size` | An arbitrary Tailwind text size must state its own line height |
